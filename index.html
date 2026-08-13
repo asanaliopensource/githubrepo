@@ -1,225 +1,613 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Загрузка...</title>
-    <!-- Динамическая иконка сайта (favicon) -->
-    <link id="dynamic-favicon" rel="icon" type="image/png" href="">
-    <!-- Подключаем Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Подключаем FontAwesome для иконок -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    colors: {
-                        darkBg: '#0f172a',
-                        darkCard: '#1e293b',
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
-        body { font-family: 'Inter', sans-serif; }
-        .glass {
-            background: rgba(30, 41, 59, 0.7);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>asanaliopensource — портфолио</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#141110;
+    --bg-alt:#1b1613;
+    --panel:#1f1a16;
+    --amber:#ffb000;
+    --amber-dim:#a87400;
+    --teal:#6fd8c7;
+    --text:#ece6da;
+    --text-dim:#a89d8d;
+    --border:#332920;
+    --mono:'JetBrains Mono',ui-monospace,monospace;
+    --sans:'IBM Plex Sans',system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(ellipse 900px 500px at 15% -10%, rgba(255,176,0,0.08), transparent 60%),
+      radial-gradient(ellipse 700px 500px at 100% 0%, rgba(111,216,199,0.06), transparent 55%),
+      var(--bg);
+    color:var(--text);
+    font-family:var(--sans);
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--teal);text-decoration:none;}
+  a:hover{text-decoration:underline;}
+  a:focus-visible, button:focus-visible{outline:2px solid var(--amber); outline-offset:3px;}
+
+  /* topbar */
+  .topbar{
+    position:sticky; top:0; z-index:20;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:14px 28px;
+    background:rgba(20,17,16,0.85);
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--border);
+    font-family:var(--mono);
+    font-size:13px;
+  }
+  .topbar .prompt{color:var(--amber); white-space:nowrap;}
+  .topbar .prompt span{color:var(--text-dim);}
+  .topbar nav{display:flex; gap:22px;}
+  .topbar nav a{color:var(--text-dim); font-size:12.5px; letter-spacing:.02em;}
+  .topbar nav a:hover{color:var(--teal); text-decoration:none;}
+  .topbar nav a::before{content:'./'; color:var(--amber-dim);}
+
+  /* hero / boot sequence */
+  .hero{
+    max-width:920px;
+    margin:0 auto;
+    padding:64px 28px 40px;
+  }
+  .terminal{
+    background:var(--bg-alt);
+    border:1px solid var(--border);
+    border-radius:10px;
+    overflow:hidden;
+    box-shadow:0 30px 80px -30px rgba(0,0,0,0.6);
+  }
+  .terminal-bar{
+    display:flex; align-items:center; gap:8px;
+    padding:10px 14px;
+    background:var(--panel);
+    border-bottom:1px solid var(--border);
+  }
+  .terminal-bar .dot{width:10px;height:10px;border-radius:50%; background:#4a3f33;}
+  .terminal-bar .dot:nth-child(1){background:#6b5638;}
+  .terminal-bar .dot:nth-child(2){background:#8a734a;}
+  .terminal-bar .dot:nth-child(3){background:var(--amber-dim);}
+  .terminal-bar .title{
+    margin-left:10px; font-family:var(--mono); font-size:12px; color:var(--text-dim);
+  }
+  .terminal-body{
+    padding:24px 26px 30px;
+    font-family:var(--mono);
+    font-size:14px;
+    min-height:230px;
+  }
+  .terminal-body .line{color:var(--text-dim); margin:0 0 6px;}
+  .terminal-body .line .cmd{color:var(--text);}
+  .terminal-body .line .path{color:var(--amber);}
+  .out{margin:0 0 4px 0; color:var(--text);}
+  .cursor{display:inline-block; width:8px; height:16px; background:var(--amber); vertical-align:-3px; animation:blink 1s steps(1) infinite;}
+  @keyframes blink{50%{opacity:0;}}
+
+  .headline{
+    font-family:var(--mono);
+    font-weight:800;
+    font-size:clamp(28px,5vw,44px);
+    letter-spacing:-0.01em;
+    margin:34px 0 10px;
+    color:var(--text);
+  }
+  .headline .accent{color:var(--amber);}
+  .sub{
+    color:var(--text-dim);
+    font-size:16px;
+    max-width:60ch;
+    margin:0 0 30px;
+  }
+
+  .stats{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:1px;
+    background:var(--border);
+    border:1px solid var(--border);
+    border-radius:10px;
+    overflow:hidden;
+  }
+  .stat{
+    background:var(--bg-alt);
+    padding:18px 16px;
+  }
+  .stat .n{
+    font-family:var(--mono); font-weight:700; font-size:24px; color:var(--amber);
+    display:block;
+  }
+  .stat .l{
+    font-family:var(--mono); font-size:11px; color:var(--text-dim);
+    text-transform:uppercase; letter-spacing:.06em;
+  }
+
+  /* sections */
+  .section{
+    max-width:1080px;
+    margin:0 auto;
+    padding:56px 28px 10px;
+  }
+  .section-head{
+    display:flex; align-items:baseline; gap:12px;
+    margin-bottom:6px;
+    border-bottom:1px solid var(--border);
+    padding-bottom:14px;
+  }
+  .section-head .path{
+    font-family:var(--mono); font-weight:700; color:var(--amber); font-size:19px;
+  }
+  .section-head .count{
+    font-family:var(--mono); color:var(--text-dim); font-size:13px;
+  }
+  .section-desc{
+    color:var(--text-dim); font-size:14.5px; max-width:70ch; margin:14px 0 26px;
+  }
+
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(255px,1fr));
+    gap:16px;
+    padding-bottom:10px;
+  }
+  .card{
+    background:var(--bg-alt);
+    border:1px solid var(--border);
+    border-radius:9px;
+    overflow:hidden;
+    transition:transform .16s ease, border-color .16s ease, box-shadow .16s ease;
+    display:flex;
+    flex-direction:column;
+  }
+  .card:hover{
+    transform:translateY(-3px);
+    border-color:var(--amber-dim);
+    box-shadow:0 16px 34px -18px rgba(255,176,0,0.25);
+  }
+  .card-bar{
+    display:flex; align-items:center; gap:6px;
+    padding:8px 10px;
+    background:var(--panel);
+    border-bottom:1px solid var(--border);
+  }
+  .card-bar .dot{width:7px;height:7px;border-radius:50%;background:#463a2c;}
+  .card-bar .fname{
+    margin-left:6px; font-family:var(--mono); font-size:11px; color:var(--text-dim);
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  }
+  .card-body{padding:16px 16px 14px; flex:1; display:flex; flex-direction:column;}
+  .card h3{
+    margin:0 0 8px; font-family:var(--mono); font-size:15.5px; color:var(--text);
+  }
+  .card h3 a{color:inherit;}
+  .card h3 a:hover{color:var(--teal);}
+  .card p{
+    margin:0; font-size:13.5px; color:var(--text-dim); flex:1;
+  }
+  .card-foot{
+    display:flex; align-items:center; justify-content:space-between;
+    margin-top:14px; font-family:var(--mono); font-size:11.5px; color:var(--text-dim);
+  }
+  .tag{
+    display:inline-flex; align-items:center; gap:5px;
+    padding:2px 8px; border:1px solid var(--border); border-radius:999px;
+  }
+  .tag .sw{width:7px;height:7px;border-radius:50%;background:var(--teal);}
+  .star{color:var(--amber-dim);}
+
+  /* footer */
+  footer{
+    max-width:1080px; margin:70px auto 0; padding:34px 28px 50px;
+    border-top:1px solid var(--border);
+    font-family:var(--mono); font-size:12.5px; color:var(--text-dim);
+    display:flex; flex-wrap:wrap; gap:14px; justify-content:space-between; align-items:center;
+  }
+  footer a{color:var(--amber);}
+  .note{
+    max-width:1080px; margin:0 auto; padding:0 28px;
+    font-size:12px; color:var(--text-dim); font-style:italic;
+  }
+
+  @media (max-width:640px){
+    .stats{grid-template-columns:repeat(2,1fr);}
+    .topbar nav{display:none;}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .cursor{animation:none;}
+    .card{transition:none;}
+  }
+</style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen selection:bg-indigo-500 selection:text-white">
+<body>
 
-    <!-- Шапка / Навигация -->
-    <header class="sticky top-0 z-50 glass border-b border-slate-800/80">
-        <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
-            <div class="flex items-center space-x-3">
-                <img id="nav-avatar" src="" alt="Avatar" class="w-9 h-9 rounded-full border border-indigo-500/50 object-cover hidden">
-                <span id="nav-username" class="font-bold text-lg tracking-tight bg-gradient-to-r from-indigo-400 to-cyan-400 bg-clip-text text-transparent">Загрузка...</span>
-            </div>
-            <div class="flex items-center space-x-4">
-                <a id="github-link" href="#" target="_blank" class="flex items-center space-x-2 text-sm bg-slate-800 hover:bg-slate-700 transition px-4 py-2 rounded-full border border-slate-700">
-                    <i class="fab fa-github text-lg"></i>
-                    <span class="hidden sm:inline">GitHub Профиль</span>
-                </a>
-            </div>
-        </div>
-    </header>
+<div class="topbar">
+  <div class="prompt">asanaliopensource<span>@github:~$</span></div>
+  <nav>
+    <a href="#systems">systems</a>
+    <a href="#languages">languages</a>
+    <a href="#games">games</a>
+    <a href="#tools">tools</a>
+  </nav>
+</div>
 
-    <!-- Основной контент -->
-    <main class="max-w-6xl mx-auto px-4 py-12">
-        
-        <!-- Секция профиля (Hero) -->
-        <section class="flex flex-col md:flex-row items-center gap-8 mb-16 p-8 rounded-3xl bg-gradient-to-br from-slate-900 to-slate-900/40 border border-slate-800/80 shadow-2xl relative overflow-hidden">
-            <div class="absolute -right-24 -top-24 w-96 h-96 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none"></div>
-            <div class="absolute -left-24 -bottom-24 w-96 h-96 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none"></div>
+<div class="hero">
+  <div class="terminal">
+    <div class="terminal-bar">
+      <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+      <span class="title">~ — zsh — 96×24</span>
+    </div>
+    <div class="terminal-body" id="bootBody"></div>
+  </div>
 
-            <div class="relative group">
-                <div class="absolute -inset-0.5 bg-gradient-to-r from-indigo-500 to-cyan-500 rounded-full blur opacity-75 group-hover:opacity-100 transition duration-300"></div>
-                <img id="hero-avatar" src="" alt="Avatar" class="relative w-36 h-36 md:w-44 md:h-44 rounded-full object-cover border-2 border-slate-800 bg-slate-800">
-            </div>
+  <h1 class="headline">Ноутбук как <span class="accent">верстак.</span><br>83 репозитория за 10 месяцев.</h1>
+  <p class="sub">
+    Публичная активность на GitHub с октября 2025-го — почти каждый день новый эксперимент:
+    самодельные операционки в браузере, игрушечные языки программирования и куча мелких инструментов.
+    Ниже — навигация по репозиториям, собранная напрямую из GitHub API.
+  </p>
 
-            <div class="flex-1 text-center md:text-left z-10">
-                <h1 id="hero-name" class="text-3xl md:text-5xl font-extrabold tracking-tight mb-2">Загрузка...</h1>
-                <p id="hero-bio" class="text-slate-400 text-base md:text-lg mb-6 max-w-2xl">Синхронизация с GitHub API...</p>
-                <div class="flex flex-wrap justify-center md:justify-start gap-4 text-sm text-slate-300">
-                    <div class="flex items-center space-x-2 bg-slate-800/60 px-4 py-2 rounded-xl border border-slate-700/50">
-                        <i class="fas fa-book-bookmark text-indigo-400"></i>
-                        <span id="repos-count">0</span> репозиториев
-                    </div>
-                    <div class="flex items-center space-x-2 bg-slate-800/60 px-4 py-2 rounded-xl border border-slate-700/50">
-                        <i class="fas fa-users text-cyan-400"></i>
-                        <span id="followers-count">0</span> подписчиков
-                    </div>
-                </div>
-            </div>
-        </section>
+  <div class="stats">
+    <div class="stat"><span class="n">83</span><span class="l">репозиториев</span></div>
+    <div class="stat"><span class="n">28</span><span class="l">звёзд</span></div>
+    <div class="stat"><span class="n">HTML/JS</span><span class="l">основной стек</span></div>
+    <div class="stat"><span class="n">~10мес</span><span class="l">с окт. 2025</span></div>
+  </div>
+</div>
 
-        <!-- Секция репозиториев -->
-        <section>
-            <div class="flex items-center justify-between mb-8">
-                <h2 class="text-2xl font-bold flex items-center space-x-3">
-                    <i class="fas fa-code-branch text-indigo-500"></i>
-                    <span>Публичные репозитории</span>
-                </h2>
-                <span id="repo-counter-badge" class="text-xs bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 px-3 py-1 rounded-full font-medium">Всего: 0</span>
-            </div>
+<section class="section" id="systems">
+  <div class="section-head">
+    <span class="path">~/systems</span>
+    <span class="count">браузерные ОС и десктоп-симуляторы</span>
+  </div>
+  <p class="section-desc">
+    Пожалуй, главная тема аккаунта: клоны интерфейсов Windows и macOS, собранные на HTML/JS/React
+    прямо для браузера — от рабочего стола до системных ошибок.
+  </p>
+  <div class="grid">
+    <div class="card">
+      <div class="card-bar"><span class="dot"></span><span class="fname">windows12-js/</span></div>
+      <div class="card-body">
+        <h3><a href="https://github.com/asanaliopensource/windows12-js" target="_blank" rel="noopener">windows12-js</a></h3>
+        <p>Веб-версия рабочего стола Windows 12 на чистом JS/HTML.</p>
+        <div class="card-foot"><span class="tag"><span class="sw"></span>HTML</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-bar"><span class="dot"></span><span class="fname">windows11-react/</span></div>
+      <div class="card-body">
+        <h3><a href="https://github.com/asanaliopensource/windows11-react" target="_blank" rel="noopener">windows11-react</a></h3>
+        <p>Клон интерфейса Windows 11 (Blueedge), собранный на React.</p>
+        <div class="card-foot"><span class="tag"><span class="sw"></span>JS/React</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-bar"><span class="dot"></span><span class="fname">macOS/</span></div>
+      <div class="card-body">
+        <h3><a href="https://github.com/asanaliopensource/macOS" target="_blank" rel="noopener">macOS</a></h3>
+        <p>Интерфейс macOS, воссозданный в браузере на JavaScript. ★ 1</p>
+        <div class="card-foot"><span class="tag"><span class="sw"></span>JavaScript</span><span class="star">★ 1</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-bar"><span class="dot"></span><span class="fname">AsanaliOS/</span></div>
+      <div class="card-body">
+        <h3><a href="https://github.com/asanaliopensource/AsanaliOS" target="_blank" rel="noopener">AsanaliOS</a></h3>
+        <p>Собственная «операционка» — авторский рабочий стол в браузере. ★ 1</p>
+        <div class="card-foot"><span class="tag"><span class="sw"></span>HTML</span><span class="star">★ 1</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-bar"><span class="dot"></span><span class="fname">FluidOS/</span></div>
+      <div class="card-body">
+        <h3><a href="https://github.com/asanaliopensource/FluidOS" target="_blank" rel="noopener">FluidOS</a></h3>
+        <p>«Моя операционная система в вашем браузере» — ещё один авторский десктоп-концепт.</p>
+        <div class="card-foot"><span class="tag"><span class="sw"></span>HTML</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-bar"><span class="dot"></span><span class="fname">airOS/</span></div>
+      <div class="card-body">
+        <h3><a href="https://github.com/asanaliopensource/airOS" target="_blank" rel="noopener">airOS</a></h3>
+        <p>Ещё одна вариация браузерной ОС, продолжающая серию системных экспериментов.</p>
+        <div class="card-foot"><span class="tag"><span class="sw"></span>HTML</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-bar"><span class="dot"></span><span class="fname">chromium-error/</span></div>
+      <div class="card-body">
+        <h3><a href="https://github.com/asanaliopensource/chromium-error" target="_blank" rel="noopener">chromium-error</a></h3>
+        <p>Симуляция системной ошибки Chromium — деталь, доведённая до пиксельной точности.</p>
+        <div class="card-foot"><span class="tag"><span class="sw"></span>HTML</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-bar"><span class="dot"></span><span class="fname">MacOS-Catalina/</span></div>
+      <div class="card-body">
+        <h3><a href="https://github.com/asanaliopensource/MacOS-Catalina" target="_blank" rel="noopener">MacOS-Catalina</a></h3>
+        <p>Реконструкция интерфейса macOS Catalina на JavaScript.</p>
+        <div class="card-foot"><span class="tag"><span class="sw"></span>JavaScript</span></div>
+      </div>
+    </div>
+  </div>
+</section>
 
-            <!-- Сетка репозиториев -->
-            <div id="repos-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                <div class="col-span-full text-center py-12 text-slate-500">
-                    <i class="fas fa-circle-notch fa-spin text-3xl mb-3"></i>
-                    <p>Загрузка репозиториев...</p>
-                </div>
-            </div>
-        </section>
+<section class="section" id="languages">
+  <div class="section-head">
+    <span class="path">~/languages</span>
+    <span class="count">самодельные языки программирования</span>
+  </div>
+  <p class="section-desc">
+    Вторая большая линия — эзотерические и учебные языки программирования: от XML-подобного эзоланга
+    до собственного языка с CLI и IDE.
+  </p>
+  <div class="grid">
+    <div class="card">
+      <div class="card-bar"><span class="dot"></span><span class="fname">koy/</span></div>
+      <div class="card-body">
+        <h3><a href="https://github.com/asanaliopensource/koy" target="_blank" rel="noopener">koy</a></h3>
+        <p>Лёгкий реактивный скриптовый язык на Dart со встроенными сигналами. ★ 1</p>
+        <div class="card-foot"><span class="tag"><span class="sw"></span>Dart</span><span class="star">★ 1</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-bar"><span class="dot"></span><span class="fname">asanaliscript.dev/</span></div>
+      <div class="card-body">
+        <h3><a href="https://github.com/asanaliopensource/asanaliscript.dev" target="_blank" rel="noopener">asanaliscript.dev</a></h3>
+        <p>Собственный язык AsanaliScript с .exe-инсталлятором и системным PATH. ★ 1</p>
+        <div class="card-foot"><span class="tag"><span class="sw"></span>Python</span><span class="star">★ 1</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-bar"><span class="dot"></span><span class="fname">AsanaliScript-IDE/</span></div>
+      <div class="card-body">
+        <h3><a href="https://github.com/asanaliopensource/AsanaliScript-IDE" target="_blank" rel="noopener">AsanaliScript-IDE</a></h3>
+        <p>Редактор кода для AsanaliScript — язык довели до собственной среды разработки. ★ 1</p>
+        <div class="card-foot"><span class="tag"><span class="sw"></span>HTML</span><span class="star">★ 1</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-bar"><span class="dot"></span><span class="fname">xKZml/</span></div>
+      <div class="card-body">
+        <h3><a href="https://github.com/asanaliopensource/xKZml" target="_blank" rel="noopener">xKZml</a></h3>
+        <p>XML-подобный эзотерический язык программирования. ★ 1</p>
+        <div class="card-foot"><span class="tag"><span class="sw"></span>Python</span><span class="star">★ 1</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-bar"><span class="dot"></span><span class="fname">HardScript/</span></div>
+      <div class="card-body">
+        <h3><a href="https://github.com/asanaliopensource/HardScript" target="_blank" rel="noopener">HardScript</a></h3>
+        <p>Низкоуровневый эзотерический интерпретируемый язык на базе Python. ★ 1</p>
+        <div class="card-foot"><span class="tag"><span class="sw"></span>Python</span><span class="star">★ 1</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-bar"><span class="dot"></span><span class="fname">source-code-Warp/</span></div>
+      <div class="card-body">
+        <h3><a href="https://github.com/asanaliopensource/source-code-Warp" target="_blank" rel="noopener">Warp</a></h3>
+        <p>Новый язык программирования, работающий из терминала / CLI.</p>
+        <div class="card-foot"><span class="tag"><span class="sw"></span>Rust</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-bar"><span class="dot"></span><span class="fname">XiaoScript/</span></div>
+      <div class="card-body">
+        <h3><a href="https://github.com/asanaliopensource/XiaoScript" target="_blank" rel="noopener">XiaoScript</a></h3>
+        <p>Фан-язык программирования в честь Xiaomi.</p>
+        <div class="card-foot"><span class="tag"><span class="sw"></span>C++</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-bar"><span class="dot"></span><span class="fname">compiler/</span></div>
+      <div class="card-body">
+        <h3><a href="https://github.com/asanaliopensource/compiler" target="_blank" rel="noopener">compiler</a></h3>
+        <p>Собственная реализация компилятора на Python.</p>
+        <div class="card-foot"><span class="tag"><span class="sw"></span>Python</span></div>
+      </div>
+    </div>
+  </div>
+</section>
 
-    </main>
+<section class="section" id="games">
+  <div class="section-head">
+    <span class="path">~/games</span>
+    <span class="count">игры и визуальные игрушки</span>
+  </div>
+  <p class="section-desc">
+    Классика для отработки навыков — змейка в разных вариациях, кликеры, память и генеративная графика.
+  </p>
+  <div class="grid">
+    <div class="card">
+      <div class="card-bar"><span class="dot"></span><span class="fname">one-line-immortal-snake/</span></div>
+      <div class="card-body">
+        <h3><a href="https://github.com/asanaliopensource/one-line-immortal-snake" target="_blank" rel="noopener">one-line-immortal-snake</a></h3>
+        <p>Полноценная змейка с GUI на Python, написанная строго в одну строку кода. ★ 1</p>
+        <div class="card-foot"><span class="tag"><span class="sw"></span>Python</span><span class="star">★ 1</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-bar"><span class="dot"></span><span class="fname">snake.py-and-tetris.py/</span></div>
+      <div class="card-body">
+        <h3><a href="https://github.com/asanaliopensource/snake.py-and-tetris.py" target="_blank" rel="noopener">snake.py-and-tetris.py</a></h3>
+        <p>Змейка и блок-паззл в одном репозитории, с готовыми .exe в релизах. ★ 1</p>
+        <div class="card-foot"><span class="tag"><span class="sw"></span>Python</span><span class="star">★ 1</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-bar"><span class="dot"></span><span class="fname">Mandelbrot.js/</span></div>
+      <div class="card-body">
+        <h3><a href="https://github.com/asanaliopensource/Mandelbrot.js" target="_blank" rel="noopener">Mandelbrot.js</a></h3>
+        <p>Интерактивный визуализатор множества Мандельброта. ★ 1</p>
+        <div class="card-foot"><span class="tag"><span class="sw"></span>HTML</span><span class="star">★ 1</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-bar"><span class="dot"></span><span class="fname">dogchat/</span></div>
+      <div class="card-body">
+        <h3><a href="https://github.com/asanaliopensource/dogchat" target="_blank" rel="noopener">dogchat</a></h3>
+        <p>Самый свежий репозиторий — небольшой чат-проект. ★ 1</p>
+        <div class="card-foot"><span class="tag"><span class="sw"></span>HTML</span><span class="star">★ 1</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-bar"><span class="dot"></span><span class="fname">blockblast-python/</span></div>
+      <div class="card-body">
+        <h3><a href="https://github.com/asanaliopensource/blockblast-python" target="_blank" rel="noopener">blockblast-python</a></h3>
+        <p>Реализация Block Blast на Python.</p>
+        <div class="card-foot"><span class="tag"><span class="sw"></span>Python</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-bar"><span class="dot"></span><span class="fname">SolarSystem.js/</span></div>
+      <div class="card-body">
+        <h3><a href="https://github.com/asanaliopensource/SolarSystem.js" target="_blank" rel="noopener">SolarSystem.js</a></h3>
+        <p>Браузерная визуализация Солнечной системы.</p>
+        <div class="card-foot"><span class="tag"><span class="sw"></span>HTML</span></div>
+      </div>
+    </div>
+  </div>
+</section>
 
-    <!-- Подвал -->
-    <footer class="border-t border-slate-800/80 mt-20 py-8 text-center text-slate-500 text-sm">
-        <p>Портфолио создано автоматически на основе GitHub API.</p>
-    </footer>
+<section class="section" id="tools">
+  <div class="section-head">
+    <span class="path">~/tools</span>
+    <span class="count">утилиты, вьюеры и конвертеры</span>
+  </div>
+  <p class="section-desc">
+    Прикладные мелочи: просмотрщики XML/HTML, конвертер иконок, погодное приложение, бот для Discord.
+  </p>
+  <div class="grid">
+    <div class="card">
+      <div class="card-bar"><span class="dot"></span><span class="fname">XML-Glass-Editor-Pro/</span></div>
+      <div class="card-body">
+        <h3><a href="https://github.com/asanaliopensource/XML-Glass-Editor-Pro" target="_blank" rel="noopener">XML-Glass-Editor-Pro</a></h3>
+        <p>Редактор XML со стеклянным (glassmorphism) интерфейсом.</p>
+        <div class="card-foot"><span class="tag"><span class="sw"></span>HTML</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-bar"><span class="dot"></span><span class="fname">android.xml.viewer/</span></div>
+      <div class="card-body">
+        <h3><a href="https://github.com/asanaliopensource/android.xml.viewer" target="_blank" rel="noopener">android.xml.viewer</a></h3>
+        <p>Просмотрщик Android XML-layout файлов в браузере. ★ 1</p>
+        <div class="card-foot"><span class="tag"><span class="sw"></span>JavaScript</span><span class="star">★ 1</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-bar"><span class="dot"></span><span class="fname">png2ico-converter/</span></div>
+      <div class="card-body">
+        <h3><a href="https://github.com/asanaliopensource/png2ico-converter" target="_blank" rel="noopener">png2ico-converter</a></h3>
+        <p>Конвертер PNG в ICO прямо в браузере.</p>
+        <div class="card-foot"><span class="tag"><span class="sw"></span>HTML</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-bar"><span class="dot"></span><span class="fname">weather-app/</span></div>
+      <div class="card-body">
+        <h3><a href="https://github.com/asanaliopensource/weather-app" target="_blank" rel="noopener">weather-app</a></h3>
+        <p>Приложение прогноза погоды. ★ 1</p>
+        <div class="card-foot"><span class="tag"><span class="sw"></span>HTML</span><span class="star">★ 1</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-bar"><span class="dot"></span><span class="fname">discord-bot/</span></div>
+      <div class="card-body">
+        <h3><a href="https://github.com/asanaliopensource/discord-bot" target="_blank" rel="noopener">discord-bot</a></h3>
+        <p>Бот для Discord на JavaScript.</p>
+        <div class="card-foot"><span class="tag"><span class="sw"></span>JavaScript</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-bar"><span class="dot"></span><span class="fname">karmannyi-calculator/</span></div>
+      <div class="card-body">
+        <h3><a href="https://github.com/asanaliopensource/karmannyi-calculator" target="_blank" rel="noopener">karmannyi-calculator</a></h3>
+        <p>Карманный калькулятор в виде веб-приложения.</p>
+        <div class="card-foot"><span class="tag"><span class="sw"></span>HTML</span></div>
+      </div>
+    </div>
+  </div>
 
-    <!-- Скрипт автоопределения -->
-    <script>
-        function getGitHubUsername() {
-            // 1. Проверяем параметр в ссылке (?user=ник)
-            const urlParams = new URLSearchParams(window.location.search);
-            if (urlParams.has('user')) {
-                return urlParams.get('user');
-            }
-            
-            // 2. Проверяем GitHub Pages хостинг
-            const hostname = window.location.hostname;
-            if (hostname.endsWith('.github.io')) {
-                return hostname.split('.')[0];
-            }
-            
-            // 3. Дефолтный аккаунт, если открыто локально или без параметров
-            return 'asanaliopensource';
-        }
+  <p class="note">Полный список — все 83 репозитория — доступен на <a href="https://github.com/asanaliopensource?tab=repositories" target="_blank" rel="noopener">странице репозиториев</a>.</p>
+</section>
 
-        const GITHUB_USERNAME = getGitHubUsername();
+<footer>
+  <div>© 2026 asanaliopensource · собрано автоматически из публичного GitHub API</div>
+  <div><a href="https://github.com/asanaliopensource" target="_blank" rel="noopener">github.com/asanaliopensource →</a></div>
+</footer>
 
-        async function fetchGitHubData() {
-            try {
-                const userResponse = await fetch(`https://api.github.com/users/${GITHUB_USERNAME}`);
-                if (!userResponse.ok) throw new Error('Пользователь не найден');
-                const userData = await userResponse.json();
+<script>
+(function(){
+  var lines = [
+    {p:'~$ ', c:'whoami'},
+    {p:'', c:'asanaliopensource', out:true},
+    {p:'~$ ', c:'gh api users/asanaliopensource'},
+    {p:'', c:'public_repos: 83 · followers: 3 · created: 2025-10-15', out:true},
+    {p:'~$ ', c:'ls -la ./projects | wc -l'},
+    {p:'', c:'скроллите вниз →', out:true}
+  ];
+  var body = document.getElementById('bootBody');
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-                document.title = `${userData.name || userData.login} | Портфолио`;
+  function render(){
+    body.innerHTML = '';
+    lines.forEach(function(l){
+      var div = document.createElement('div');
+      if(l.out){
+        div.className = 'out';
+        div.textContent = l.c;
+      } else {
+        div.className = 'line';
+        div.innerHTML = '<span class="path">'+l.p+'</span><span class="cmd">'+l.c+'</span>';
+      }
+      body.appendChild(div);
+    });
+    var cur = document.createElement('span');
+    cur.className = 'cursor';
+    body.appendChild(cur);
+  }
 
-                document.getElementById('nav-username').textContent = userData.name || userData.login;
-                document.getElementById('hero-name').textContent = userData.name || userData.login;
-                document.getElementById('hero-bio').textContent = userData.bio || 'Разработчик, создающий крутые проекты.';
-                document.getElementById('repos-count').textContent = userData.public_repos;
-                document.getElementById('followers-count').textContent = userData.followers;
-                document.getElementById('github-link').href = userData.html_url;
+  if(reduce){ render(); return; }
 
-                const avatarUrl = userData.avatar_url;
-                document.getElementById('nav-avatar').src = avatarUrl;
-                document.getElementById('nav-avatar').classList.remove('hidden');
-                document.getElementById('hero-avatar').src = avatarUrl;
-                document.getElementById('dynamic-favicon').href = avatarUrl;
+  var i = 0;
+  function typeNext(){
+    if(i >= lines.length){ return; }
+    var l = lines[i];
+    var div = document.createElement('div');
+    div.className = l.out ? 'out' : 'line';
+    body.appendChild(div);
+    var prefix = l.out ? '' : '<span class="path">'+l.p+'</span><span class="cmd">';
+    var suffix = l.out ? '' : '</span>';
+    var text = l.c;
+    var j = 0;
+    var speed = l.out ? 4 : 22;
+    (function typeChar(){
+      div.innerHTML = prefix + text.slice(0,j) + suffix;
+      j++;
+      if(j <= text.length){
+        setTimeout(typeChar, speed);
+      } else {
+        i++;
+        setTimeout(typeNext, l.out ? 260 : 120);
+      }
+    })();
+  }
+  var cur = document.createElement('span');
+  cur.className = 'cursor';
+  body.appendChild(cur);
+  typeNext();
+})();
+</script>
 
-                const reposResponse = await fetch(`https://api.github.com/users/${GITHUB_USERNAME}/repos?sort=updated&per_page=100`);
-                const reposData = await reposResponse.json();
-
-                document.getElementById('repo-counter-badge').textContent = `Всего: ${reposData.length}`;
-                const container = document.getElementById('repos-container');
-                container.innerHTML = '';
-
-                if (reposData.length === 0) {
-                    container.innerHTML = `<div class="col-span-full text-center py-12 text-slate-500">У вас пока нет публичных репозиториев.</div>`;
-                    return;
-                }
-
-                reposData.forEach(repo => {
-                    const description = repo.description ? repo.description : 'Описание отсутствует.';
-                    const language = repo.language ? repo.language : 'Прочее';
-                    
-                    const langColors = {
-                        'JavaScript': 'bg-yellow-400',
-                        'Python': 'bg-blue-500',
-                        'HTML': 'bg-orange-500',
-                        'CSS': 'bg-cyan-400',
-                        'TypeScript': 'bg-blue-600',
-                        'C++': 'bg-pink-500',
-                        'C#': 'bg-purple-500',
-                        'Java': 'bg-red-500'
-                    };
-                    const langDotColor = langColors[language] || 'bg-slate-400';
-
-                    const card = document.createElement('div');
-                    card.className = "bg-slate-900/60 border border-slate-800 hover:border-indigo-500/50 transition duration-300 rounded-2xl p-6 flex flex-col justify-between group";
-                    card.innerHTML = `
-                        <div>
-                            <div class="flex items-center justify-between mb-3">
-                                <h3 class="font-bold text-lg text-slate-100 group-hover:text-indigo-400 transition flex items-center space-x-2">
-                                    <i class="far fa-folder text-slate-500"></i>
-                                    <span class="truncate">${repo.name}</span>
-                                </h3>
-                            </div>
-                            <p class="text-slate-400 text-sm mb-6 line-clamp-2">${description}</p>
-                        </div>
-                        <div class="flex items-center justify-between text-xs text-slate-400 pt-4 border-t border-slate-800/60">
-                            <div class="flex items-center space-x-2">
-                                <span class="w-2.5 h-2.5 rounded-full ${langDotColor}"></span>
-                                <span class="font-medium text-slate-300">${language}</span>
-                            </div>
-                            <div class="flex items-center space-x-3">
-                                <span title="Звёзды" class="flex items-center space-x-1">
-                                    <i class="far fa-star text-amber-400"></i>
-                                    <span>${repo.stargazers_count}</span>
-                                </span>
-                                <a href="${repo.html_url}" target="_blank" class="bg-indigo-600/20 hover:bg-indigo-600 text-indigo-400 hover:text-white transition px-3 py-1.5 rounded-lg font-medium">
-                                    Репозиторий <i class="fas fa-external-link-alt ml-1 text-[10px]"></i>
-                                </a>
-                            </div>
-                        </div>
-                    `;
-                    container.appendChild(card);
-                });
-
-            } catch (error) {
-                console.error(error);
-                document.getElementById('repos-container').innerHTML = `
-                    <div class="col-span-full text-center py-12 text-red-400 bg-red-950/20 border border-red-900/50 rounded-2xl">
-                        <i class="fas fa-exclamation-triangle text-3xl mb-2"></i>
-                        <p class="font-semibold">Не удалось загрузить данные с GitHub.</p>
-                        <p class="text-sm text-slate-400 mt-1">Проверьте подключение к интернету или лимиты запросов API.</p>
-                    </div>
-                `;
-            }
-        }
-
-        fetchGitHubData();
-    </script>
 </body>
 </html>
